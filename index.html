@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalıcı Yapılacaklar Listesi</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+
+        h1 {
+            color: #0056b3;
+            border-bottom: 2px solid #0056b3;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #5cb85c;
+            margin-top: 30px;
+            padding-bottom: 5px;
+            border-bottom: 1px dashed #5cb85c;
+        }
+
+        .gorev-listesi {
+            list-style: none;
+            padding: 0;
+        }
+
+        .gorev-listesi li {
+            background: #fff;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            font-size: 1.1em;
+            transition: background-color 0.3s;
+        }
+
+        .gorev-listesi li input[type="checkbox"] {
+            margin-right: 15px;
+            min-width: 20px;
+            min-height: 20px;
+            cursor: pointer;
+        }
+
+        /* Tiklenmiş görevin üstünü çizmek için */
+        .gorev-listesi li.tamamlanmis {
+            background-color: #e6ffe6; /* Hafif yeşil ton */
+        }
+        
+        .gorev-listesi li.tamamlanmis label {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        /* Bilgilendirme mesajı */
+        #kayit-durumu {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #ffc107;
+            color: #333;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>✅ Kalıcı Yapılacaklar Listesi</h1>
+    <div id="kayit-durumu">
+        * Tikleriniz otomatik olarak tarayıcınıza kaydedilir. Sayfayı yenileseniz veya daha sonra tekrar girseniz bile kaybolmaz!
+    </div>
+
+    <h2>Kategori: Yemek</h2>
+    <ul class="gorev-listesi" id="yemek-listesi">
+        <li data-gorev-id="yemek-kofte">
+            <input type="checkbox" id="yemek-kofte-check">
+            <label for="yemek-kofte-check">Köfte</label>
+        </li>
+        <li data-gorev-id="yemek-patlican">
+            <input type="checkbox" id="yemek-patlican-check">
+            <label for="yemek-patlican-check">Zeytinyağlı Patlıcan</label>
+        </li>
+        <li data-gorev-id="yemek-fasulye">
+            <input type="checkbox" id="yemek-fasulye-check">
+            <label for="yemek-fasulye-check">Zeytinyağlı Fasulye</label>
+        </li>
+        <li data-gorev-id="yemek-kabak">
+            <input type="checkbox" id="yemek-kabak-check">
+            <label for="yemek-kabak-check">Zeytinyağlı Kabak</label>
+        </li>
+        <li data-gorev-id="yemek-barbunya">
+            <input type="checkbox" id="yemek-barbunya-check">
+            <label for="yemek-barbunya-check">Zeytinyağlı Barbunya</label>
+        </li>
+        <li data-gorev-id="yemek-tatli">
+            <input type="checkbox" id="yemek-tatli-check">
+            <label for="yemek-tatli-check">Tatlı</label>
+        </li>
+    </ul>
+
+    <h2>Kategori: Diğer</h2>
+    <ul class="gorev-listesi" id="diger-listesi">
+        <li data-gorev-id="diger-batarya">
+            <input type="checkbox" id="diger-batarya-check">
+            <label for="diger-batarya-check">Lavabo Batarya Başlığı</label>
+        </li>
+        <li data-gorev-id="diger-lostra">
+            <input type="checkbox" id="diger-lostra-check">
+            <label for="diger-lostra-check">Ayakkabı Lostra</label>
+        </li>
+        <li data-gorev-id="diger-sineklik">
+            <input type="checkbox" id="diger-sineklik-check">
+            <label for="diger-sineklik-check">Sineklik Tamiri</label>
+        </li>
+    </ul>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.gorev-listesi input[type="checkbox"]');
+            
+            // Verileri LocalStorage'a kaydetme fonksiyonu
+            function saveState(id, isChecked) {
+                // Key olarak gorev-id'yi kullanıyoruz ve değeri true/false olarak kaydediyoruz
+                localStorage.setItem(id, isChecked);
+            }
+
+            // Sayfa yüklendiğinde LocalStorage'dan tik durumlarını yükleme fonksiyonu
+            function loadState() {
+                document.querySelectorAll('.gorev-listesi li').forEach(listItem => {
+                    const id = listItem.dataset.gorevId;
+                    // LocalStorage'daki değeri string olarak alıyoruz ('true' veya 'false')
+                    const isChecked = localStorage.getItem(id) === 'true'; 
+                    
+                    if (isChecked) {
+                        const checkbox = listItem.querySelector('input[type="checkbox"]');
+                        // Checkbox'ı tikle
+                        checkbox.checked = true;
+                        // Üstünü çizme stilini ekle
+                        listItem.classList.add('tamamlanmis');
+                    }
+                });
+            }
+
+            // 1. Olay dinleyicilerini kurma
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', (event) => {
+                    const listItem = event.target.closest('li');
+                    const id = listItem.dataset.gorevId;
+                    const isChecked = event.target.checked;
+                    
+                    // Tiklenme durumunu hemen LocalStorage'a kaydet
+                    saveState(id, isChecked); 
+
+                    // CSS stilini güncelle
+                    if (isChecked) {
+                        listItem.classList.add('tamamlanmis');
+                    } else {
+                        listItem.classList.remove('tamamlanmis');
+                    }
+                });
+            });
+
+            // 2. Sayfa ilk açıldığında kayıtlı durumu yükle
+            loadState();
+        });
+    </script>
+
+</body>
+</html>
